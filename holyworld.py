@@ -7,12 +7,23 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.error
 import urllib.request
 from typing import Any
 
 API_BASE = "https://api.holyworld.me"
 TIMEOUT = 20
+
+# Серверы, которые не парсим. По умолчанию — вся линейка 1.21 (LITE_NEW_ANARCHY_*).
+# Переопределяется переменной окружения EXCLUDE_PREFIXES (через запятую).
+EXCLUDE_PREFIXES: tuple[str, ...] = tuple(
+    p.strip() for p in os.getenv("EXCLUDE_PREFIXES", "LITE_NEW_ANARCHY_").split(",") if p.strip()
+)
+
+
+def is_excluded(server_id: str) -> bool:
+    return any(server_id.startswith(p) for p in EXCLUDE_PREFIXES)
 
 # Типы "груза" (id события CARGO) в поле metadata.rare
 CARGO_RARE = {
@@ -89,6 +100,8 @@ def find_events(
     """Плоский список подходящих событий с добавленными server_id/server_name."""
     out: list[dict] = []
     for server_id, items in events.items():
+        if is_excluded(server_id):
+            continue
         if server_filter:
             needle = server_filter.strip().lower()
             if needle not in server_id.lower() and needle not in server_names_cache.get(server_id, "").lower():
