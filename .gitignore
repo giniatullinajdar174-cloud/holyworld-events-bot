@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+subs.db
+subs.db-*
+token.txt
+.token
+*.zip
+.env
